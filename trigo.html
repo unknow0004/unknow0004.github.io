@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigonométrie : le cercle interactif</title>
+<meta name="description" content="Déplace le point sur le cercle trigonométrique et vois en direct le cosinus, le sinus et la tangente.">
+<style>
+:root{--bg:#F3F6FA;--panel:#fff;--ink:#12202F;--mute:#55657A;--line:#D5DDE8;--cos:#1F6FEB;--sin:#C2255C;--tan:#2B8A3E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;line-height:1.15;margin:0}
+header,main{max-width:1100px;margin:0 auto;padding-left:20px;padding-right:20px}
+header{padding-top:28px;padding-bottom:8px}
+h1{font-size:clamp(2rem,5vw,3.2rem)}
+header p{color:var(--mute);max-width:60ch;margin:.6rem 0 0}
+main{padding-bottom:56px;display:grid;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stage{display:grid;gap:20px}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+#circle{width:100%;height:auto;max-height:80vh;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#handle{outline:none;cursor:grab}
+.ring{fill:none;stroke:var(--ink);stroke-width:.02;opacity:0}
+#handle:focus-visible .ring{opacity:1}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.vals div{border-left:5px solid var(--ink);padding:4px 10px;background:#F7F9FC;border-radius:0 6px 6px 0}
+.vals .c{border-color:var(--cos)}.vals .s{border-color:var(--sin)}.vals .t{border-color:var(--tan)}
+.vals span{display:block;font-size:.85rem;color:var(--mute)}
+.vals b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.vals small{display:block;color:var(--mute);min-height:1.5em}
+.c b{color:var(--cos)}.s b{color:var(--sin)}.t b{color:var(--tan)}
+label{font-weight:600}
+output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:10px 0 14px;accent-color:var(--ink);height:28px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cos);outline-offset:2px}
+.magnet{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:.95rem}
+.legend{margin:10px 0 0;color:var(--mute);font-size:.95rem}
+.k{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px;border-radius:2px}
+#wave{width:100%;height:auto;display:block}
+h2{font-size:1.6rem;margin-bottom:12px}
+.notes{display:grid;gap:16px}
+@media(min-width:760px){.notes{grid-template-columns:repeat(3,1fr)}}
+.notes h3{font-size:1.15rem;margin-bottom:8px}
+.notes p{margin:.4rem 0}
+.formula{font-family:Charter,Cambria,Georgia,serif;font-size:1.2rem;background:#F7F9FC;padding:6px 10px;border-radius:6px;display:inline-block}
+.live{color:var(--mute);font-size:.95rem;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:.9rem}
+tr.on td{background:#EAF1FE}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trigonométrie</h1>
+  <p>Déplace le point sur le cercle. Le cosinus, le sinus et la tangente se lisent directement sur la figure.</p>
+</header>
+<main>
+  <section class="stage">
+    <div class="card">
+      <svg id="circle" viewBox="-1.6 -1.6 3.2 3.2" role="group" aria-label="Cercle trigonométrique">
+        <line x1="-1.5" y1="0" x2="1.5" y2="0" stroke="#8793A3" stroke-width=".012"/>
+        <line x1="0" y1="-1.5" x2="0" y2="1.5" stroke="#8793A3" stroke-width=".012"/>
+        <line x1="1" y1="-1.5" x2="1" y2="1.5" stroke="#2B8A3E" stroke-width=".008" stroke-dasharray=".04 .04" opacity=".6"/>
+        <text x="1.04" y="-.05" font-size=".09" fill="#55657A">1</text>
+        <text x="-1.17" y="-.05" font-size=".09" fill="#55657A">−1</text>
+        <text x=".04" y="-1.04" font-size=".09" fill="#55657A">1</text>
+        <text x=".04" y="1.12" font-size=".09" fill="#55657A">−1</text>
+        <circle r="1" fill="none" stroke="#12202F" stroke-width=".015"/>
+        <path id="wedge" fill="#12202F" opacity=".08"/>
+        <path id="arc" fill="none" stroke="#12202F" stroke-width=".016"/>
+        <line id="ext" stroke="#2B8A3E" stroke-width=".01" stroke-dasharray=".04 .03"/>
+        <line id="tanSeg" x1="1" y1="0" x2="1" y2="0" stroke="#2B8A3E" stroke-width=".034" stroke-linecap="round"/>
+        <line id="cosSeg" x1="0" y1="0" y2="0" stroke="#1F6FEB" stroke-width=".034" stroke-linecap="round"/>
+        <line id="sinSeg" y1="0" stroke="#C2255C" stroke-width=".034" stroke-linecap="round"/>
+        <line id="radius" x1="0" y1="0" stroke="#12202F" stroke-width=".02"/>
+        <g id="handle" tabindex="0" role="slider" aria-label="Angle en degrés" aria-valuemin="0" aria-valuemax="360">
+          <circle r=".17" fill="transparent"/>
+          <circle class="ring" r=".1"/>
+          <circle r=".05" fill="#12202F" stroke="#fff" stroke-width=".015"/>
+        </g>
+      </svg>
+      <p class="legend">Prends le point avec la souris ou le doigt, ou utilise les flèches du clavier.</p>
+    </div>
+
+    <div class="card">
+      <div class="vals">
+        <div><span>Angle</span><b id="vAng">45°</b><small id="vRad"></small></div>
+        <div class="t"><span>Tangente</span><b id="vTan"></b><small id="xTan"></small></div>
+        <div class="c"><span>Cosinus (abscisse)</span><b id="vCos"></b><small id="xCos"></small></div>
+        <div class="s"><span>Sinus (ordonnée)</span><b id="vSin"></b><small id="xSin"></small></div>
+      </div>
+      <label for="ang">Angle : <output id="out">45°</output></label>
+      <input id="ang" type="range" min="0" max="360" step="1" value="45">
+      <div class="presets" id="presets"></div>
+      <label class="magnet"><input type="checkbox" id="mag" checked> Accrocher aux angles remarquables</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Les courbes</h2>
+    <svg id="wave" viewBox="0 0 640 230" role="img" aria-label="Courbes du cosinus et du sinus sur un tour complet"></svg>
+    <p class="legend"><span class="k" style="background:var(--cos)"></span>cosinus <span class="k" style="background:var(--sin);margin-left:14px"></span>sinus. Elles montrent comment les deux valeurs évoluent quand l’angle fait un tour complet.</p>
+  </section>
+
+  <section class="notes">
+    <div class="card">
+      <h3>Définition</h3>
+      <p>Sur le cercle de rayon 1, le point d’angle α a pour coordonnées (cos α ; sin α).</p>
+      <p>La tangente se lit sur la droite verticale tracée en (1 ; 0) :</p>
+      <p><span class="formula">tan α = sin α / cos α</span></p>
+    </div>
+    <div class="card">
+      <h3>Relation fondamentale</h3>
+      <p>Le point est sur le cercle de rayon 1, donc :</p>
+      <p><span class="formula">cos² α + sin² α = 1</span></p>
+      <p class="live" id="pyth"></p>
+    </div>
+    <div class="card">
+      <h3>Degrés et radians</h3>
+      <p>Un demi-tour mesure 180° ou π radians.</p>
+      <p><span class="formula">rad = degrés × π / 180</span></p>
+      <p class="live" id="conv"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Valeurs remarquables</h2>
+    <p class="legend" style="margin:0 0 10px">Clique sur un angle pour placer le point.</p>
+    <div class="tw"><table id="tbl"><thead><tr><th>Angle</th><th>Radians</th><th>cos</th><th>sin</th><th>tan</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var NS="http://www.w3.org/2000/svg";
+var deg=45;
+var T={0:["0","1"],30:["1/2","√3/2"],45:["√2/2","√2/2"],60:["√3/2","1/2"]};
+var TT={0:"0",30:"√3/3",45:"1",60:"√3",90:"indéfinie",120:"−√3",135:"−1",150:"−√3/3"};
+function neg(x){return x==="0"?"0":"−"+x}
+function rad(d){return d*Math.PI/180}
+function f(x){if(Math.abs(x)<5e-4)x=0;return x.toFixed(3).replace(".",",").replace(/^-/,"−")}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function exact(d){
+  d=Math.round(d)%360;
+  if(d%15)return null;
+  var q=Math.floor(d/90),r=d%90,t=T[r];
+  if(!t)return null;
+  var s0=t[0],c0=t[1],s,c;
+  if(q===0){s=s0;c=c0}else if(q===1){s=c0;c=neg(s0)}else if(q===2){s=neg(s0);c=neg(c0)}else{s=neg(c0);c=s0}
+  return {s:s,c:c,t:TT[d%180]};
+}
+function radText(d){
+  d=Math.round(d);
+  if(d%15===0){
+    if(d===0)return "0";
+    var g=gcd(d,180),n=d/g,m=180/g;
+    return (n===1?"":n)+"π"+(m===1?"":"/"+m);
+  }
+  return rad(d).toFixed(2).replace(".",",");
+}
+function at(el,o){for(var k in o)el.setAttribute(k,o[k])}
+
+/* Courbes */
+var wave=$("wave");
+function X(a){return 40+a/360*580}
+function Y(v){return 115-v*80}
+function mk(tag,o){var e=document.createElementNS(NS,tag);at(e,o);wave.appendChild(e);return e}
+function txt(x,y,s,anchor){var e=mk("text",{x:x,y:y,"font-size":13,fill:"#55657A","text-anchor":anchor||"middle"});e.textContent=s}
+mk("line",{x1:40,y1:Y(0),x2:620,y2:Y(0),stroke:"#8793A3","stroke-width":1});
+[1,-1].forEach(function(v){mk("line",{x1:40,y1:Y(v),x2:620,y2:Y(v),stroke:"#D5DDE8","stroke-width":1,"stroke-dasharray":"4 4"});txt(30,Y(v)+4,v===1?"1":"−1","end")});
+[[0,"0"],[90,"π/2"],[180,"π"],[270,"3π/2"],[360,"2π"]].forEach(function(p){
+  mk("line",{x1:X(p[0]),y1:Y(0)-4,x2:X(p[0]),y2:Y(0)+4,stroke:"#8793A3"});
+  txt(X(p[0]),Y(0)+22,p[1]);
+});
+function path(fn,col){
+  var d="";
+  for(var a=0;a<=360;a+=4){d+=(a?"L":"M")+X(a).toFixed(1)+" "+Y(fn(rad(a))).toFixed(1)}
+  mk("path",{d:d,fill:"none",stroke:col,"stroke-width":2.5});
+}
+path(Math.cos,"#1F6FEB");path(Math.sin,"#C2255C");
+var mLine=mk("line",{y1:22,y2:208,stroke:"#12202F","stroke-width":1.2,"stroke-dasharray":"4 3"});
+var dCos=mk("circle",{r:5,fill:"#1F6FEB",stroke:"#fff","stroke-width":1.5});
+var dSin=mk("circle",{r:5,fill:"#C2255C",stroke:"#fff","stroke-width":1.5});
+
+/* Dessin du cercle */
+var svg=$("circle"),handle=$("handle");
+function draw(){
+  var a=rad(deg),c=Math.cos(a),s=Math.sin(a);
+  if(Math.abs(c)<1e-12)c=0;if(Math.abs(s)<1e-12)s=0;
+  var defd=Math.abs(c)>1e-9,t=defd?s/c:0;
+  at($("cosSeg"),{x2:c});
+  at($("sinSeg"),{x1:c,x2:c,y2:-s});
+  at($("radius"),{x2:c,y2:-s});
+  if(defd){
+    var tc=Math.max(-1.5,Math.min(1.5,t)),k=Math.min(1,1.5/Math.max(Math.abs(t),1e-9));
+    at($("tanSeg"),{y2:-tc,visibility:"visible"});
+    at($("ext"),{x1:0,y1:0,x2:k,y2:-k*t,visibility:"visible"});
+  }else{
+    at($("tanSeg"),{visibility:"hidden"});at($("ext"),{visibility:"hidden"});
+  }
+  var end=deg>=360?359.99:deg,R=.28,ex=R*Math.cos(rad(end)),ey=-R*Math.sin(rad(end)),big=end>180?1:0;
+  if(deg===0){at($("wedge"),{d:""});at($("arc"),{d:""})}
+  else{
+    at($("wedge"),{d:"M0 0L"+R+" 0A"+R+" "+R+" 0 "+big+" 0 "+ex+" "+ey+"Z"});
+    at($("arc"),{d:"M"+R+" 0A"+R+" "+R+" 0 "+big+" 0 "+ex+" "+ey});
+  }
+  at(handle,{transform:"translate("+c+" "+(-s)+")","aria-valuenow":deg,"aria-valuetext":deg+" degrés"});
+  var ex2=exact(deg);
+  $("vAng").textContent=deg+"°";
+  $("vRad").textContent=radText(deg)+" rad";
+  $("vCos").textContent=f(c);$("vSin").textContent=f(s);
+  $("vTan").textContent=defd?f(t):"indéfinie";
+  $("xCos").textContent=ex2?"= "+ex2.c:"";
+  $("xSin").textContent=ex2?"= "+ex2.s:"";
+  $("xTan").textContent=ex2&&defd?"= "+ex2.t:"";
+  $("ang").value=deg;$("out").textContent=deg+"°";
+  at(mLine,{x1:X(deg),x2:X(deg)});
+  at(dCos,{cx:X(deg),cy:Y(c)});at(dSin,{cx:X(deg),cy:Y(s)});
+  $("pyth").textContent="Pour ton angle : "+f(c*c)+" + "+f(s*s)+" = 1";
+  $("conv").textContent="Pour ton angle : "+deg+"° = "+radText(deg)+" rad";
+  var rows=document.querySelectorAll("#tbl tbody tr");
+  for(var i=0;i<rows.length;i++)rows[i].className=(+rows[i].getAttribute("data-a")===deg)?"on":"";
+}
+function setDeg(d){deg=Math.max(0,Math.min(360,Math.round(d)));draw()}
+
+/* Glisser le point */
+var drag=false;
+function angleOf(e){
+  var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+  var q=p.matrixTransform(svg.getScreenCTM().inverse());
+  var a=Math.atan2(-q.y,q.x)*180/Math.PI;if(a<0)a+=360;
+  if($("mag").checked){var m=Math.round(a/15)*15;if(Math.abs(a-m)<=2.5)a=m}
+  return a;
+}
+svg.addEventListener("pointerdown",function(e){drag=true;svg.setPointerCapture(e.pointerId);setDeg(angleOf(e))});
+svg.addEventListener("pointermove",function(e){if(drag)setDeg(angleOf(e))});
+svg.addEventListener("pointerup",function(){drag=false});
+svg.addEventListener("pointercancel",function(){drag=false});
+handle.addEventListener("keydown",function(e){
+  var s=e.shiftKey?15:1,k=e.key,h=true;
+  if(k==="ArrowRight"||k==="ArrowUp")setDeg(deg+s);
+  else if(k==="ArrowLeft"||k==="ArrowDown")setDeg(deg-s);
+  else if(k==="PageUp")setDeg(deg+15);
+  else if(k==="PageDown")setDeg(deg-15);
+  else if(k==="Home")setDeg(0);
+  else if(k==="End")setDeg(360);
+  else h=false;
+  if(h)e.preventDefault();
+});
+$("ang").addEventListener("input",function(e){setDeg(+e.target.value)});
+
+/* Boutons et tableau */
+[0,30,45,60,90,180,270,360].forEach(function(a){
+  var b=document.createElement("button");b.type="button";b.textContent=a+"°";
+  b.addEventListener("click",function(){setDeg(a)});$("presets").appendChild(b);
+});
+[0,30,45,60,90].forEach(function(a){
+  var e=exact(a),tr=document.createElement("tr");tr.setAttribute("data-a",a);
+  var td=document.createElement("td"),b=document.createElement("button");
+  b.type="button";b.textContent=a+"°";b.addEventListener("click",function(){setDeg(a)});
+  td.appendChild(b);tr.appendChild(td);
+  [radText(a),e.c,e.s,e.t].forEach(function(v){var c=document.createElement("td");c.textContent=v;tr.appendChild(c)});
+  document.querySelector("#tbl tbody").appendChild(tr);
+});
+draw();
+})();
+</script>
+</body>
+</html>
